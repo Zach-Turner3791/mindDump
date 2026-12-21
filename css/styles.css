@@ -1,0 +1,416 @@
+/* ==========================================================================
+   Mind Dump styles
+   1. Colors (change the theme here)   2. Base   3. Form   4. Tabs
+   5. Idea cards   6. Tag groups   7. Misc (empty message, toast)
+   ========================================================================== */
+
+
+/* 1. COLORS ---------------------------------------------------------------
+   Everything below uses these variables, so changing a color here changes
+   it everywhere. Dark mode values apply automatically when the phone is
+   in dark mode. */
+:root {
+  --background: #f2f6f0;       /* page background */
+  --card: #ffffff;             /* cards and inputs */
+  --text: #1f2a22;             /* main text */
+  --muted: #667a6c;            /* dates, hints, icons */
+  --border: #d9e3d6;           /* thin outlines */
+  --accent: #2f5d3a;           /* forest green: buttons, links, highlights */
+  --accent-soft: #e2eee2;      /* pale green: chips, headers */
+  --on-accent: #ffffff;        /* text on top of the accent color */
+  --danger: #b4412f;           /* Delete button */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #111912;
+    --card: #1a251d;
+    --text: #e8f0e8;
+    --muted: #8fa396;
+    --border: #2a3a2e;
+    --accent: #6fbf86;
+    --accent-soft: #1e3224;
+    --on-accent: #0e1810;
+    --danger: #e58b7a;
+    color-scheme: dark;
+  }
+}
+
+
+/* 2. BASE ---------------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* keeps content clear of the iPhone notch and home bar */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 12px 16px 60px;
+}
+
+h1 {
+  font-size: 22px;
+  margin: 4px 0 12px;
+}
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  margin-left: auto;          /* pushes the button to the right edge */
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.button-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.backup-row {
+  margin-top: 14px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* Small pill-shaped buttons (tags, "Starred" filter) */
+.chip {
+  padding: 3px 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.chip.selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+
+/* 3. FORM + SEARCH ------------------------------------------------------- */
+input,
+textarea {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 11px 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+input:focus,
+textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.title-input {
+  font-weight: 600;
+}
+
+input[type="search"] {
+  margin: 4px 0 10px;
+  padding: 10px 14px;
+  border-radius: 999px;
+}
+
+.tag-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -2px 0 10px;
+}
+
+
+/* 4. TABS ---------------------------------------------------------------- */
+
+/* Top navigation: New Ideas / All Ideas / Completed */
+.main-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 4px;
+  background: var(--accent-soft);
+  border-radius: 14px;
+}
+
+.main-tab {
+  flex: 1;
+  padding: 9px 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: none;
+  border-radius: 11px;
+}
+
+.main-tab.selected {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Second row on "All Ideas": List / By tag / Starred */
+.view-switch {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 16px 0 12px;
+}
+
+.view-button {
+  padding: 7px 16px;
+}
+
+.view-button.selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+
+/* 5. IDEA CARDS ---------------------------------------------------------- */
+.idea-card {
+  margin-bottom: 8px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+/* The always-visible one-line row (tap to expand) */
+.idea-header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+
+.idea-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;        /* keeps it to one line... */
+  overflow: hidden;
+  text-overflow: ellipsis;    /* ...ending in "…" if it is too long */
+}
+
+.idea-date,
+.idea-link-icon,
+.caret {
+  color: var(--muted);
+}
+
+.idea-date {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.idea-link-icon {
+  font-size: 13px;
+}
+
+.caret {
+  display: inline-block;
+  transition: transform 0.15s;
+}
+
+/* The expandable part, hidden until the card is open */
+.idea-body {
+  display: none;
+  padding: 0 14px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.idea-card.open .idea-body {
+  display: block;
+}
+
+.idea-card.open .idea-title {
+  white-space: normal;        /* show the whole title when open */
+}
+
+.idea-card.open .caret,
+.tag-group.open .caret {
+  transform: rotate(90deg);
+}
+
+.idea-card.completed .idea-title {
+  color: var(--muted);
+}
+
+.idea-text {
+  margin: 12px 0 8px;
+  white-space: pre-wrap;      /* keeps the line breaks she typed */
+  overflow-wrap: anywhere;
+}
+
+.idea-link {
+  display: inline-block;
+  margin: 4px 0 8px;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.idea-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+
+.idea-tags .chip {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+}
+
+.idea-timestamps {
+  margin: 8px 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Complete / Star / Edit / Delete buttons */
+.idea-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.idea-actions button {
+  padding: 6px 10px;
+  font-size: 14px;
+  color: var(--muted);
+  background: none;
+  border: none;
+}
+
+.idea-actions .complete-button {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.idea-actions .star-button.starred {
+  color: var(--accent);
+}
+
+.idea-actions .delete-button {
+  margin-left: auto;
+  color: var(--danger);
+}
+
+
+/* 6. TAG GROUPS ("By tag" view) ------------------------------------------ */
+.tag-group {
+  margin-bottom: 14px;
+}
+
+.tag-group-header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 11px 14px;
+  text-align: left;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: none;
+  border-radius: 12px;
+}
+
+.tag-group-count {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tag-group-body {
+  display: none;
+}
+
+.tag-group.open .tag-group-body {
+  display: block;
+}
+
+
+/* 7. MISC ---------------------------------------------------------------- */
+.empty-message {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* Pop-up message at the bottom of the screen */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: none;              /* js/actions.js switches this to "flex" */
+  gap: 12px;
+  align-items: center;
+  padding: 10px 16px;
+  font-size: 14px;
+  white-space: nowrap;
+  color: var(--background);
+  background: var(--text);
+  border-radius: 999px;
+}
+
+#toast button {
+  padding: 0;
+  color: var(--background);
+  background: none;
+  border: none;
+  text-decoration: underline;
+}
+
+[hidden] {
+  display: none !important;
+}

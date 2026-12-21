@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Mind Dump</title>
+  <meta name="description" content="A simple personal mind dump notebook for capturing ideas fast.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- Lets iPhone users add the page to the Home Screen and open it like an app -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mind Dump">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main>
+    <h1>💭 Mind Dump</h1>
+
+    <!-- Main navigation: which set of ideas / screen to show -->
+    <nav class="main-tabs">
+      <button class="main-tab" id="tabNew">New Ideas</button>
+      <button class="main-tab" id="tabAll">All Ideas</button>
+      <button class="main-tab" id="tabDone">Completed</button>
+    </nav>
+
+    <!-- Add / edit form (only visible on the "New Ideas" tab) -->
+    <section id="ideaForm">
+      <input class="title-input" id="titleInput" placeholder="Title" aria-label="Title" maxlength="120">
+      <textarea id="detailsInput" placeholder="What’s the idea?" aria-label="Idea details"></textarea>
+      <input id="tagsInput" placeholder="Tags, like #road_trip #gift_ideas" aria-label="Tags"
+             autocapitalize="off" autocorrect="off">
+      <div class="tag-suggestions" id="tagSuggestions"></div>
+      <input id="linkInput" type="url" inputmode="url" placeholder="Link, like a video you saw" aria-label="Link"
+             autocapitalize="off" autocorrect="off">
+      <div class="button-row">
+        <span class="hint" id="statusText"></span>
+        <button id="cancelEditButton" hidden>Cancel edit</button>
+        <button class="primary-button" id="saveButton">Save idea</button>
+      </div>
+    </section>
+
+    <!-- Search + list controls (only visible on the "All Ideas" tab) -->
+    <input type="search" id="searchInput" placeholder="Search all ideas" aria-label="Search">
+    <div class="view-switch" id="viewSwitch">
+      <button class="view-button" id="listViewButton">List</button>
+      <button class="view-button" id="tagViewButton">By tag</button>
+      <span class="spacer"></span>
+      <button class="chip" id="starredButton">★ Starred</button>
+    </div>
+
+    <!-- The ideas themselves are drawn in here by js/render.js -->
+    <div id="ideaList"></div>
+
+    <div class="button-row backup-row">
+      <button id="copyButton">Copy all ideas</button>
+      <span class="hint" id="backupMessage"></span>
+    </div>
+  </main>
+
+  <!-- Small pop-up message at the bottom ("Idea saved", "Idea deleted" + Undo) -->
+  <div id="toast">
+    <span id="toastMessage"></span>
+    <button id="undoButton">Undo</button>
+  </div>
+
+  <!-- Order matters: each file can use the ones above it -->
+  <script src="js/helpers.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/actions.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
