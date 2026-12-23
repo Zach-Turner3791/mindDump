@@ -220,7 +220,7 @@ function toggleTagGroupOpen(groupName) {
 
 // Tapping a tag chip on an idea jumps to that tag's group in the All Ideas tab.
 function showTagGroup(tag) {
-  if (state.currentTab === "done") state.currentTab = "all";
+  state.currentTab = "all";
   state.listView = "tags";
   state.openTagGroups.add(tag);
   render();
@@ -275,3 +275,4 @@ function ideaToPlainText(idea) {
   if (idea.link) result += "\n" + idea.link;
   return result;
 }
+

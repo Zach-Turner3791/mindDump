@@ -48,7 +48,7 @@ function render() {
   els.listViewButton.classList.toggle("selected", state.listView === "list");
   els.tagViewButton.classList.toggle("selected", state.listView === "tags");
 
-  const anythingStarred = state.ideas.some(idea => idea.starred);
+  const anythingStarred = activeIdeas.some(idea => idea.starred);
   els.starredButton.hidden = !anythingStarred;
   els.starredButton.classList.toggle("selected", state.starredOnly && anythingStarred);
 
@@ -85,11 +85,13 @@ function getIdeasToShow() {
       .sort((a, b) => b.completedAt - a.completedAt);
   }
 
-  // The All Ideas tab: every idea, narrowed by search and the Starred filter.
+  // The All Ideas tab: every idea that is NOT completed (completed ideas live on
+  // the Completed tab), narrowed by search and the Starred filter.
+  const activeIdeas = state.ideas.filter(idea => !idea.done);
   const search = state.searchText.toLowerCase();
-  const starredOnly = state.starredOnly && state.ideas.some(idea => idea.starred);
+  const starredOnly = state.starredOnly && activeIdeas.some(idea => idea.starred);
 
-  return state.ideas.filter(idea => {
+  return activeIdeas.filter(idea => {
     const searchableText = [idea.title, idea.text, idea.link, idea.tags.join(" ")].join(" ").toLowerCase();
     const matchesSearch = !search || searchableText.includes(search);
     const matchesStar = !starredOnly || idea.starred;
@@ -122,7 +124,10 @@ function renderIdeaList() {
 
 function getEmptyMessage() {
   if (state.currentTab === "done") return "Completed ideas will show up here.";
-  return state.ideas.length ? "Nothing matches." : "Your ideas will show up here.";
+
+  const hasActiveIdeas = state.ideas.some(idea => !idea.done);
+  if (hasActiveIdeas) return "Nothing matches.";
+  return state.ideas.length ? "All caught up! Finished ideas are on the Completed tab." : "Your ideas will show up here.";
 }
 
 // "By tag" view: one collapsible group per tag. An idea with 3 tags appears in 3 groups.
@@ -205,6 +210,11 @@ function buildCardBody(idea) {
   if (idea.tags.length) {
     const tagRow = createEl("div", "idea-tags");
     idea.tags.forEach(tag => {
+      if (idea.done) {
+        // Completed ideas don't appear in the By tag view, so show a plain label.
+        tagRow.appendChild(createEl("span", "chip", "#" + tag));
+        return;
+      }
       const chip = createEl("button", "chip", "#" + tag);
       chip.onclick = () => showTagGroup(tag);
       tagRow.appendChild(chip);

@@ -301,8 +301,10 @@ input[type="search"] {
 }
 
 .idea-tags .chip {
+  display: inline-block;
   background: var(--accent-soft);
   border-color: transparent;
+  border-radius: 999px;
   color: var(--accent);
 }
 
