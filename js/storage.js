@@ -1,7 +1,11 @@
 /* ==========================================================================
    storage.js
-   Saving ideas to, and loading them from, the browser's localStorage.
-   The data stays on this device only.
+   Saving ideas. The app has two modes:
+     - "local": ideas are saved in this browser only (localStorage)
+     - "cloud": ideas are saved in your Firebase account (see cloud.js)
+
+   The rest of the app doesn't care which mode is on. It just calls
+   persistIdea() and persistRemoval() from here.
 
    An idea looks like this:
      {
@@ -20,8 +24,31 @@
 const STORAGE_KEY = "minddump";
 
 
-// Reads every saved idea. Never throws: a missing or corrupted save gives [].
-function loadIdeas() {
+/* ---- Saving, in either mode --------------------------------------------- */
+
+// Call after adding or changing an idea.
+function persistIdea(idea) {
+  if (state.mode === "cloud") {
+    cloudSaveIdea(idea);
+  } else {
+    saveLocalIdeas(state.ideas);
+  }
+}
+
+// Call after deleting an idea (the idea is already removed from state.ideas).
+function persistRemoval(idea) {
+  if (state.mode === "cloud") {
+    cloudDeleteIdea(idea);
+  } else {
+    saveLocalIdeas(state.ideas);
+  }
+}
+
+
+/* ---- Local mode (this browser only) ------------------------------------- */
+
+// Reads every locally saved idea. Never throws: a missing or corrupted save gives [].
+function loadLocalIdeas() {
   let savedIdeas = [];
   try {
     savedIdeas = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -31,18 +58,28 @@ function loadIdeas() {
   return savedIdeas.map(upgradeSavedIdea);
 }
 
-
-// Writes every idea. Returns true if it worked, false if the browser refused
+// Writes every idea to this browser. Shows a message if the browser refuses
 // (for example when storage is full or disabled).
-function saveIdeas(ideas) {
+function saveLocalIdeas(ideas) {
+  let saved = true;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(ideas));
-    return true;
   } catch (error) {
-    return false;
+    saved = false;
   }
+  els.backupMessage.textContent = saved ? "" : "Couldn’t save on this device.";
 }
 
+// Small wrappers so a browser with storage turned off can't crash the app.
+function readLocalFlag(key) {
+  try { return localStorage.getItem(key); } catch (error) { return null; }
+}
+function writeLocalFlag(key, value) {
+  try { localStorage.setItem(key, value); } catch (error) { /* ignore */ }
+}
+
+
+/* ---- Upgrading old data ------------------------------------------------- */
 
 // Makes sure an idea has every field, so ideas saved by older versions of the
 // app keep working. Older versions used the names ts, star and doneTs, and

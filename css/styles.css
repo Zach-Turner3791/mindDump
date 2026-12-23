@@ -414,3 +414,67 @@ input[type="search"] {
 [hidden] {
   display: none !important;
 }
+
+
+/* 8. SIGN-IN SCREEN + ACCOUNT ROW (cloud mode) ---------------------------- */
+.auth-intro {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.auth-button {
+  width: 100%;
+  margin-left: 0;
+  padding: 12px 14px;
+}
+
+.divider {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 18px 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.auth-row button {
+  flex: 1;
+  white-space: nowrap;
+}
+
+#resetPasswordButton {
+  margin-top: 8px;
+}
+
+.auth-message {
+  min-height: 1.4em;
+  margin-top: 10px;
+}
+
+/* A button that looks like a plain text link */
+.link-button {
+  padding: 4px 6px;
+  font-size: 13px;
+  color: var(--accent);
+  background: none;
+  border: none;
+  text-decoration: underline;
+}
+
+.account-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}

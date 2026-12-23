@@ -1,9 +1,22 @@
 /* ==========================================================================
    app.js
    The starting point. Connects every button and box on the page to the
-   functions in actions.js, then loads the saved ideas and draws the screen.
-   This file loads last, so everything it uses already exists.
+   functions in actions.js and cloud.js, then loads the ideas and draws the
+   screen. This file loads last, so everything it uses already exists.
    ========================================================================== */
+
+
+/* ---- Sign-in screen (cloud mode) --------------------------------------- */
+els.googleSignInButton.onclick = signInWithGoogle;
+els.emailSignInButton.onclick = signInWithEmail;
+els.emailSignUpButton.onclick = createEmailAccount;
+els.resetPasswordButton.onclick = sendPasswordReset;
+els.signOutButton.onclick = signOut;
+
+// Pressing Enter in the password box signs in.
+els.passwordInput.onkeydown = event => {
+  if (event.key === "Enter") signInWithEmail();
+};
 
 
 /* ---- Main tabs ---------------------------------------------------------- */
@@ -50,5 +63,14 @@ els.undoButton.onclick = runUndo;
 
 
 /* ---- Start -------------------------------------------------------------- */
-state.ideas = loadIdeas();
-render();
+if (cloudIsConfigured()) {
+  // Cloud mode: ideas come from Firebase once someone signs in.
+  state.mode = "cloud";
+  render();            // shows "Loading…" until Firebase reports who is signed in
+  startCloud();        // calls render() again as soon as it knows
+} else {
+  // Local-only mode: ideas stay in this browser.
+  state.mode = "local";
+  state.ideas = loadLocalIdeas();
+  render();
+}

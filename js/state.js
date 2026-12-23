@@ -9,6 +9,14 @@
 const state = {
   ideas: [],               // every idea, newest first
 
+  // Where ideas are saved. Set at startup by app.js.
+  mode: "local",           // "local" (this browser only) | "cloud" (Firebase account)
+  user: null,              // the signed-in Firebase user (cloud mode only)
+  authReady: false,        // has Firebase finished checking who is signed in?
+  sdkMissing: false,       // true if the Firebase scripts couldn't be loaded
+  unsubscribeSync: null,   // function that stops listening for cloud changes
+  importChecked: false,    // have we already looked for on-device ideas to upload?
+
   currentTab: "new",       // "new" | "all" | "done"
   listView: "list",        // "list" | "tags"   (only used on the All Ideas tab)
   searchText: "",          // what is typed in the search box
@@ -29,6 +37,19 @@ const NO_TAG_GROUP = "(no tag)";
 
 // The ids here must match the ids in index.html.
 const els = {
+  loadingText: document.getElementById("loadingText"),
+
+  authScreen: document.getElementById("authScreen"),
+  googleSignInButton: document.getElementById("googleSignInButton"),
+  emailInput: document.getElementById("emailInput"),
+  passwordInput: document.getElementById("passwordInput"),
+  emailSignInButton: document.getElementById("emailSignInButton"),
+  emailSignUpButton: document.getElementById("emailSignUpButton"),
+  resetPasswordButton: document.getElementById("resetPasswordButton"),
+  authMessage: document.getElementById("authMessage"),
+
+  appContent: document.getElementById("appContent"),
+
   tabButtons: {
     new: document.getElementById("tabNew"),
     all: document.getElementById("tabAll"),
@@ -54,6 +75,10 @@ const els = {
   ideaList: document.getElementById("ideaList"),
   copyButton: document.getElementById("copyButton"),
   backupMessage: document.getElementById("backupMessage"),
+
+  accountRow: document.getElementById("accountRow"),
+  accountText: document.getElementById("accountText"),
+  signOutButton: document.getElementById("signOutButton"),
 
   toast: document.getElementById("toast"),
   toastMessage: document.getElementById("toastMessage"),

@@ -1,8 +1,25 @@
-// Store the ideas, then redraw the screen.
-function saveAndRender() {
-  const saved = saveIdeas(state.ideas);
-  els.backupMessage.textContent = saved ? "" : "Couldn’t save on this device.";
+/* ==========================================================================
+   actions.js
+   Everything the user can DO: save, edit, complete, star, delete, undo, copy.
+   Each function changes the data (state.ideas), then calls
+   saveAndRender(idea) so the change is stored (see storage.js) and the
+   screen updates.
+   (render() lives in render.js)
+   ========================================================================== */
+
+
+/* ---- Shared ------------------------------------------------------------- */
+
+// Store the idea that just changed (see storage.js), then redraw the screen.
+function saveAndRender(changedIdea) {
+  if (changedIdea) persistIdea(changedIdea);
   render();
+}
+
+// Finds an idea by id. Used when undoing, because the idea object may have been
+// replaced by a fresh copy from the cloud in the meantime.
+function findIdea(ideaId) {
+  return state.ideas.find(idea => idea.id === ideaId);
 }
 
 // Shows the small pop-up message at the bottom of the screen for 6 seconds.
@@ -96,19 +113,21 @@ function saveIdeaFromForm() {
 
   const isEditing = state.editingId !== null;
   const returnToTab = state.editingFromTab;
+  let changedIdea = null;
 
   if (isEditing) {
     // Update the existing idea in place (keeps its date, star and status).
-    const idea = state.ideas.find(item => item.id === state.editingId);
+    const idea = findIdea(state.editingId);
     if (idea) {
       idea.title = title;
       idea.text = text;
       idea.link = link;
       idea.tags = tags;
+      changedIdea = idea;
     }
   } else {
     // Create a brand new idea at the top of the list.
-    state.ideas.unshift({
+    changedIdea = {
       id: Date.now(),
       title: title,
       text: text,
@@ -118,12 +137,13 @@ function saveIdeaFromForm() {
       starred: false,
       done: false,
       completedAt: 0,
-    });
+    };
+    state.ideas.unshift(changedIdea);
   }
 
   clearForm();
   if (returnToTab) state.currentTab = returnToTab;
-  saveAndRender();
+  saveAndRender(changedIdea);
   showToast(isEditing ? "Idea updated" : "Idea saved");
 }
 
@@ -132,7 +152,7 @@ function saveIdeaFromForm() {
 
 function toggleStar(idea) {
   idea.starred = !idea.starred;
-  saveAndRender();
+  saveAndRender(idea);
 }
 
 // Moves an idea to Completed, or back to New Ideas if it is already completed.
@@ -141,21 +161,23 @@ function toggleComplete(idea) {
     const previousCompletedAt = idea.completedAt;
     idea.done = false;
     idea.completedAt = 0;
-    saveAndRender();
+    saveAndRender(idea);
     showToast("Moved back to New Ideas", () => {
-      idea.done = true;
-      idea.completedAt = previousCompletedAt;
-      saveAndRender();
+      const current = findIdea(idea.id) || idea;
+      current.done = true;
+      current.completedAt = previousCompletedAt;
+      saveAndRender(current);
     });
   } else {
     idea.done = true;
     idea.completedAt = Date.now();
     state.openIdeaIds.delete(idea.id);   // collapse it as it moves away
-    saveAndRender();
+    saveAndRender(idea);
     showToast("Moved to Completed", () => {
-      idea.done = false;
-      idea.completedAt = 0;
-      saveAndRender();
+      const current = findIdea(idea.id) || idea;
+      current.done = false;
+      current.completedAt = 0;
+      saveAndRender(current);
     });
   }
 }
@@ -167,10 +189,12 @@ function deleteIdea(idea) {
   // If this idea was being edited, close the form.
   if (state.editingId === idea.id) clearForm();
 
-  saveAndRender();
+  persistRemoval(idea);
+  render();
+
   showToast("Idea deleted", () => {
     state.ideas.splice(originalPosition, 0, idea);   // put it back where it was
-    saveAndRender();
+    saveAndRender(idea);
   });
 }
 

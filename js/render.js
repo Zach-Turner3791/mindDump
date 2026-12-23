@@ -4,7 +4,7 @@
    change. It never changes the ideas themselves, it only shows them.
 
    Order of this file:
-     1. render()                  the main entry point
+     1. render()                  the main entry point (+ which screen to show)
      2. choosing which ideas to show
      3. drawing the list (plain list or grouped by tag)
      4. drawing one idea card
@@ -15,6 +15,16 @@
 /* ---- 1. Main entry point ------------------------------------------------ */
 
 function render() {
+  // First decide which screen to show: loading, sign-in, or the app itself.
+  const screen = getScreen();
+  els.loadingText.hidden = screen !== "loading";
+  els.authScreen.hidden = screen !== "signIn";
+  els.appContent.hidden = screen !== "app";
+  if (screen !== "app") return;
+
+  els.accountRow.hidden = state.mode !== "cloud" || !state.user;
+  els.accountText.textContent = state.user ? "Signed in as " + (state.user.email || "your account") : "";
+
   const tab = state.currentTab;
   const activeIdeas = state.ideas.filter(idea => !idea.done);
   const completedCount = state.ideas.length - activeIdeas.length;
@@ -50,6 +60,16 @@ function render() {
     : "";
 
   renderTagSuggestions();
+}
+
+
+// "loading": still checking who is signed in
+// "signIn" : cloud mode and nobody is signed in
+// "app"    : show the ideas (always the case in local-only mode)
+function getScreen() {
+  if (state.mode !== "cloud") return "app";
+  if (!state.authReady) return "loading";
+  return state.user ? "app" : "signIn";
 }
 
 
